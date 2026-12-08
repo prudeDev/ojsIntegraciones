@@ -10,7 +10,7 @@
   *
   * Plugin version information.
   *
-  * <class> is mandatory: OMP only loads lazy-load plugins on HTTP requests
+  * <class> is mandatory: OJS only loads lazy-load plugins on HTTP requests
   * when the registered product_class_name matches the plugin class.
   -->
 <version>

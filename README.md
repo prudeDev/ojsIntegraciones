@@ -46,13 +46,13 @@ módulo independiente: si uno falla, el otro sigue funcionando.
 5. **Habilítalo** en la revista: *Ajustes → Sitio web → Plugins → Plugins
    genéricos → "Integraciones"*.
 6. **Tablas:** se crean al instalar el plugin. Si no existen, se crean solas en
-   la primera llamada a `GET /submissions/integraciones`.
+   la primera llamada a `GET /submissions/integraciones/status`.
 
 Verificación:
 
 ```bash
 curl -H "Authorization: Bearer <TOKEN>" \
-  "http://<host>/index.php/<revista>/api/v1/submissions/integraciones"
+  "http://<host>/index.php/<revista>/api/v1/submissions/integraciones/status"
 ```
 
 | Síntoma | Causa probable |

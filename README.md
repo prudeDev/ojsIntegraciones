@@ -106,7 +106,7 @@ curl -X PUT -H "Authorization: Bearer <TOKEN>" -H "Content-Type: application/jso
 | GET | `/envios?service=&status=&count=&offset=` | Lista de envíos a los servicios |
 | GET | `/envios/{envioId}` | Un envío con su bitácora |
 | GET | `/crossref/articles/{submissionId}/xml` | XML de depósito (Crossref 5.5.0) sin enviarlo; `?format=json` agrega advertencias. Sin DOI responde `409` (`noArticleDoi`), igual que el depósito |
-| POST | `/crossref/articles/{submissionId}/deposit` | Deposita el artículo con su revista y número (202) |
+| POST | `/crossref/articles/{submissionId}/deposit` | Deposita el artículo con su revista y número (202). El DOI se registra con la URL del PDF (galerada remota; la del número, con su galerada remota); si falta responde `409` (`noPdfUrl`) con la lista en `detail` |
 | GET | `/crossref/articles/{submissionId}/status` | Resultado del último depósito; `?log=1` agrega bitácora |
 | GET | `/crossref/citedby?doi=&fresh=1` | Obras que citan el DOI (caché 24 h) |
 | POST | `/similarity/articles/{submissionId}/check` | Envía el PDF a iThenticate (opcional `galleyId`) |

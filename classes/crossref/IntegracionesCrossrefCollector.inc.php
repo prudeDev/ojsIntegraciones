@@ -48,7 +48,7 @@ class IntegracionesCrossrefCollector {
 				'title' => $issue->getShowTitle() ? $issue->getLocalizedTitle() : null,
 				'publicationDate' => $issue->getDatePublished() ? substr($issue->getDatePublished(), 0, 10) : ($issue->getYear() ? (string) $issue->getYear() : null),
 				'doi' => $issue->getStoredPubId('doi'),
-				'url' => $dispatcher->url($request, ROUTE_PAGE, $context->getPath(), 'issue', 'view', $issue->getBestIssueId()),
+				'url' => $this->issuePdfUrl($issue),
 			);
 		}
 
@@ -87,7 +87,7 @@ class IntegracionesCrossrefCollector {
 				'publicationDate' => $datePublished,
 				'pages' => $this->pages($publication->getData('pages')),
 				'doi' => $publication->getStoredPubId('doi'),
-				'url' => $this->articleUrl($submission, $context),
+				'url' => $this->articlePdfUrl($publication),
 				'funders' => (array) $publication->getData('funders'),
 				'license' => $publication->getData('licenseUrl') ?: $context->getData('licenseUrl'),
 				'citations' => $this->citations($publication->getData('citationsRaw')),
@@ -97,11 +97,28 @@ class IntegracionesCrossrefCollector {
 	}
 
 	/**
-	 * Public URL of the article page.
+	 * URL of the article PDF: the DOI opens the file, not the OJS page.
 	 */
-	public function articleUrl($submission, $context) {
-		$request = Application::get()->getRequest();
-		return $request->getDispatcher()->url($request, ROUTE_PAGE, $context->getPath(), 'article', 'view', $submission->getBestId());
+	public function articlePdfUrl($publication) {
+		foreach ((array) $publication->getData('galleys') as $galley) {
+			if ($galley->getRemoteURL()) {
+				return $galley->getRemoteURL();
+			}
+		}
+		return '';
+	}
+
+	/**
+	 * URL of the full issue PDF (its remote galley), for an issue with DOI.
+	 */
+	public function issuePdfUrl($issue) {
+		$galleys = DAORegistry::getDAO('IssueGalleyDAO')->getByIssueId($issue->getId());
+		foreach ($galleys as $galley) {
+			if ($galley->getData('remoteUrl')) {
+				return $galley->getData('remoteUrl');
+			}
+		}
+		return '';
 	}
 
 	protected function contributor($author, $locale, $role) {

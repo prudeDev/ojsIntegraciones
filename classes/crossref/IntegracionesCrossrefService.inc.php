@@ -92,6 +92,7 @@ class IntegracionesCrossrefService {
 	public function deposit($submission, $context) {
 		list($xml, $warnings, $data) = $this->buildXml($submission, $context);
 		$dois = array(self::requireDoi($data));
+		self::requirePdfUrls($data);
 		if (!empty($data['issue']['doi']) && IntegracionesDoi::isValid($data['issue']['doi'])) {
 			$dois[] = IntegracionesDoi::normalize($data['issue']['doi']);
 		}
@@ -194,6 +195,22 @@ class IntegracionesCrossrefService {
 			throw new IntegracionesServiceException('plugins.generic.integraciones.crossref.noArticleDoi', 409);
 		}
 		return IntegracionesDoi::normalize($data['article']['doi']);
+	}
+
+	/**
+	 * Every DOI must open its PDF: a 409 naming what has no PDF URL.
+	 *
+	 * @throws IntegracionesServiceException
+	 */
+	public static function requirePdfUrls($data) {
+		$missing = array();
+		if (!$data['article']['url']) $missing[] = $data['article']['title'];
+		if (!empty($data['issue']['doi']) && IntegracionesDoi::isValid($data['issue']['doi']) && !$data['issue']['url']) {
+			$missing[] = __('plugins.generic.integraciones.crossref.issue');
+		}
+		if ($missing) {
+			throw new IntegracionesServiceException('plugins.generic.integraciones.crossref.noPdfUrl', 409, implode('; ', $missing));
+		}
 	}
 
 	/**
